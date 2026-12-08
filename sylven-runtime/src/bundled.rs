@@ -35,6 +35,8 @@ const INI_SPEC: &str = include_str!("../specs/ini.sylven");
 const ZIG_SPEC: &str = include_str!("../specs/zig.sylven");
 const DOCKERFILE_SPEC: &str = include_str!("../specs/dockerfile.sylven");
 const MAKEFILE_SPEC: &str = include_str!("../specs/makefile.sylven");
+const CMAKE_SPEC: &str = include_str!("../specs/cmake.sylven");
+const GITIGNORE_SPEC: &str = include_str!("../specs/gitignore.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -73,6 +75,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         ZIG_SPEC,
         DOCKERFILE_SPEC,
         MAKEFILE_SPEC,
+        CMAKE_SPEC,
+        GITIGNORE_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -191,7 +195,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 21] = [
+    const NEW_LANGS: [&str; 23] = [
         "javascript",
         "typescript",
         "go",
@@ -213,12 +217,14 @@ mod tests {
         "zig",
         "dockerfile",
         "makefile",
+        "cmake",
+        "gitignore",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
         use HighlightKind::{
-            Attribute, Comment, Function, Keyword, KeywordControl, Number, SectionHeader, String,
-            Type, Variable,
+            Attribute, Comment, Constant, Function, Keyword, KeywordControl, Number, Operator,
+            SectionHeader, String, Type, Variable,
         };
         match id {
             "javascript" => (
@@ -390,6 +396,28 @@ mod tests {
                     ("ifeq", KeywordControl),
                     ("endif", KeywordControl),
                     ("'x'", String),
+                ],
+            ),
+            "cmake" => (
+                "# c\ncmake_minimum_required(VERSION 3.10)\nproject(app)\nif(WIN32)\n  set(X \"a${B}\")\nendif()\n#[[ b\n]]\n",
+                &[
+                    ("# c", Comment),
+                    ("cmake_minimum_required", Function),
+                    ("if", KeywordControl),
+                    ("endif", KeywordControl),
+                    ("\"a${B}\"", String),
+                    ("3.10", Number),
+                    ("WIN32", Constant),
+                    ("#[[ b\n]]", Comment),
+                ],
+            ),
+            "gitignore" => (
+                "# c\n*.log\n!keep.log\nbuild/\n**/tmp\n",
+                &[
+                    ("# c", Comment),
+                    ("!", Operator),
+                    ("*", Operator),
+                    ("**", Operator),
                 ],
             ),
             _ => ("", &[]),
@@ -1043,7 +1071,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 28] = [
+        let cases: [(&'static str, &str); 30] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1117,6 +1145,8 @@ mod tests {
             ),
             ("dockerfile", "# c\nFROM a:1\nRUN echo \"x\" (a)\n"),
             ("makefile", "# c\nall: a.o\n\t$(CC) \"x\" (a)\n"),
+            ("cmake", "# c\nset(X \"a\")\n#[[ b ]]\n"),
+            ("gitignore", "# c\n*.log\n!a/**\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {

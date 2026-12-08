@@ -1,0 +1,107 @@
+language {
+  id "cmake"
+  extensions ["CMakeLists.txt", ".cmake"]
+  comment.line "#"
+  comment.block "#[[" "]]"
+}
+
+tokens {
+  ctl [
+    "if", "IF", "elseif", "ELSEIF", "else", "ELSE", "endif", "ENDIF", "foreach", "FOREACH",
+    "endforeach", "ENDFOREACH", "while", "WHILE", "endwhile", "ENDWHILE", "function",
+    "FUNCTION", "endfunction", "ENDFUNCTION", "macro", "MACRO", "endmacro", "ENDMACRO",
+    "return", "RETURN", "break", "BREAK", "continue", "CONTINUE", "block", "BLOCK", "endblock",
+    "ENDBLOCK"
+  ]
+  kw [
+    "AND", "OR", "NOT", "STREQUAL", "EQUAL", "LESS", "GREATER", "MATCHES", "IN_LIST",
+    "DEFINED", "EXISTS", "COMMAND", "TARGET", "VERSION_LESS", "VERSION_GREATER"
+  ]
+  const.lit [
+    "ON", "OFF", "TRUE", "FALSE", "YES", "NO"
+  ]
+  block.comment "#[[" to "]]"
+  line.comment  "#" to newline
+  ident         /[a-zA-Z_][a-zA-Z0-9_]*/
+  float         /[0-9]+\.[0-9]+/
+  int           /[0-9]+/
+  string        /"([^"\\]|\\.)*"/
+  whitespace    /\s+/ trivia
+  "==="  eqeqeq
+  "!=="  neqeq
+  ">>="  shreq
+  "<<="  shleq
+  "..."  ellipsis
+  "**="  powreq
+  "??="  nulleq
+  "=>"   fatarrow
+  "->"   arrow
+  "::"   coloncolon
+  "=="   eqeq
+  "!="   ne
+  "<="   le
+  ">="   ge
+  "<<"   shl
+  ">>"   shr
+  "++"   inc
+  "--"   dec
+  "+="   pluseq
+  "-="   minuseq
+  "*="   stareq
+  "/="   slasheq
+  "%="   percenteq
+  "&="   ampeq
+  "|="   pipeq
+  "^="   careteq
+  "&&"   andand
+  "||"   oror
+  "??"   nullish
+  "?."   optchain
+  "**"   pow
+  "("    lparen
+  ")"    rparen
+  "{"    lbrace
+  "}"    rbrace
+  "["    lbracket
+  "]"    rbracket
+  "+"    plus
+  "-"    minus
+  "*"    star
+  "/"    slash
+  "%"    percent
+  "&"    amp
+  "|"    pipe
+  "^"    caret
+  "!"    bang
+  "~"    tilde
+  "<"    lt
+  ">"    gt
+  "="    eq
+  "?"    question
+  "."    dot
+  ":"    colon
+  ";"    semicolon
+  ","    comma
+  "#"    hash
+  "@"    at
+  "$"    dollar
+  "\\"   backslash
+}
+
+highlight {
+  token ident before "(" -> function
+  token ident after "{" -> variable
+  token ident upper -> constant
+  token ctl           -> keyword.control
+  token kw            -> keyword
+  token const.lit     -> number
+  token string        -> string
+  token float         -> number
+  token int           -> number
+  token line.comment  -> comment
+  token block.comment -> comment
+}
+
+fold {
+  Block when multiline
+}
