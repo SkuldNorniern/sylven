@@ -1088,6 +1088,7 @@ mod tests {
         use sylven_text::{TextEdit, TextRange, TextSize};
         let snap =
             |t: &str| sylven::TextSnapshot::new(sylven::DocumentId(0), sylven::RevisionId(0), t);
+        let engine = engine();
         let cuts: Vec<usize> = (0..=src.len())
             .filter(|&i| src.is_char_boundary(i))
             .collect();
@@ -1105,11 +1106,11 @@ mod tests {
             edits.push(TextEdit::replace(range, ""));
         }
         for edit in edits {
-            let mut s = SyntaxSession::new(engine(), LanguageId(lang));
+            let mut s = SyntaxSession::new(engine.clone(), LanguageId(lang));
             s.parse(snap(src)).unwrap();
             let new_src = edit.apply(src);
             let got = s.parse_edit(&edit, snap(&new_src)).unwrap().clone();
-            let mut full = SyntaxSession::new(engine(), LanguageId(lang));
+            let mut full = SyntaxSession::new(engine.clone(), LanguageId(lang));
             let want = full.parse(snap(&new_src)).unwrap();
             let at = format!("{lang} {src:?} {edit:?}");
             assert_eq!(got.tree.green(), want.tree.green(), "tree at {at}");
