@@ -12,18 +12,14 @@ pub struct LanguageId(pub &'static str);
 
 /// A language plugin: given a [`TextSnapshot`], produce a [`ParseResult`].
 ///
-/// Stage 1 plugins (like `mini_oxygen`) are hand-written recursive-descent
-/// parsers built on [`sylven_parse::Parser`]. Later stages add plugins
-/// compiled from `.sylven` grammar files by `sylven-dsl`; both kinds
-/// implement this same trait.
+/// Hand-written plugins (like `mini_oxygen`) are recursive-descent parsers
+/// built on [`sylven_parse::Parser`]. Plugins compiled from `.sylven` specs
+/// by `sylven-runtime` implement the same trait.
 pub trait LanguagePlugin: Send + Sync {
     fn id(&self) -> LanguageId;
 
-    /// Parse `snapshot.text()` from scratch.
-    ///
-    /// Incremental reparse (given a previous tree and an edit) is a later
-    /// stage (plan.md "Incremental parsing levels 0-4"); every plugin must
-    /// support full reparse regardless.
+    /// Parse `snapshot.text()` from scratch. Every plugin supports this;
+    /// regional reparse is done by [`SyntaxSession`](crate::SyntaxSession).
     fn parse(&self, snapshot: &TextSnapshot) -> ParseResult;
 
     /// Whether one top-level child can be reparsed alone. A language whose

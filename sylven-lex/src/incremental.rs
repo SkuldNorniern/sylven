@@ -6,7 +6,7 @@ use crate::{SyntaxKind, Token, TokenStream};
 /// [`TextEdit`], avoiding a full re-lex of the entire source on every
 /// keystroke.
 ///
-/// ## Algorithm (Stage 6 — line-boundary expansion)
+/// ## Algorithm (line-boundary expansion)
 ///
 /// 1. Expand the edit's dirty byte range to the nearest line boundaries in
 ///    the **old** source (backward to `\n`+1 or BOF; forward to `\n` or EOF).
@@ -23,8 +23,8 @@ use crate::{SyntaxKind, Token, TokenStream};
 /// **Known limitation (to be addressed in a later stage):** Multi-line string
 /// literals or block comments that start before the edited line will produce
 /// incorrect token kinds if the expansion stops at a line boundary inside
-/// them. Full incremental correctness for such constructs requires tracking
-/// "lex mode" boundaries — planned for Stage 6.5+.
+/// them. Handling such constructs needs "lex mode" boundaries, which this
+/// lexer does not track.
 #[derive(Debug, Clone)]
 pub struct IncrementalLexer {
     /// The full token stream for the current source, always ending with EOF.

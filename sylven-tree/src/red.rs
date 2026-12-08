@@ -11,10 +11,8 @@ use crate::{GreenElement, GreenNode, GreenToken};
 /// computed on demand from the green tree, which stores only relative
 /// (child-local) extents.
 ///
-/// Stage 1 note: this is a *position-annotated view*, not a full red-tree
-/// cursor — there is no [`SyntaxNode::parent`] yet. Parent navigation
-/// (needed by, e.g., "find enclosing function" queries) is added once the
-/// rules/query layer (plan.md Stage 3+) needs it.
+/// this is a *position-annotated view*, not a full red-tree cursor: there
+/// is no [`SyntaxNode::parent`].
 #[derive(Debug, Clone)]
 pub struct SyntaxNode {
     green: Arc<GreenNode>,

@@ -1,4 +1,4 @@
-//! YAML language plugin for Sylven — Stage 1 (lexer-backed).
+//! YAML language plugin for Sylven, backed by a lexer.
 //!
 //! Uses [`lex_yaml`] to produce a flat lossless [`SyntaxTree`] and derives
 //! [`SyntaxFeatures`] (highlights, folds, symbols, bracket pairs) directly
@@ -31,7 +31,6 @@ impl LanguagePlugin for YamlLanguage {
         let tokens = stream.as_slice();
 
         // Flat tree: FILE node wrapping every token as a direct leaf.
-        // A grammar-driven parser will replace this in Stage 2.
         let mut events = Vec::with_capacity(tokens.len() + 2);
         events.push(ParseEvent::StartNode(FILE));
         for (i, _) in tokens.iter().enumerate() {

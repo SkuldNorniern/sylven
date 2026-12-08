@@ -1,10 +1,10 @@
-//! "Mini-Oxygen" language plugin: Sylven's Stage 1 proof-of-concept.
+//! "Mini-Oxygen" language plugin: a small proof-of-concept language.
 //!
 //! A small recursive-descent parser, built on [`sylven_parse::Parser`], for
 //! the C/JS-like subset of Oxygen used by `oxygen/sample/*.oxy` (function
 //! declarations, `let`/`if`/`return`, calls, and arithmetic/comparison
 //! expressions). It demonstrates the full lex → parse → tree pipeline,
-//! including recovery from malformed input (plan.md §2.1, §14).
+//! including recovery from malformed input.
 
 use sylven_lex::SyntaxKind;
 use sylven_lex::mini_oxygen::{MiniOxygenKind as K, lex};

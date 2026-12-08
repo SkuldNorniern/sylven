@@ -11,11 +11,9 @@
 //! - [`SyntaxSession`] is the per-document handle: it remembers the last
 //!   snapshot and [`ParseResult`] for one open file.
 //!
-//! Stage 1 (plan.md §14) proves this pipeline end to end with one bundled
-//! plugin, [`lang::mini_oxygen`], a hand-written parser for a small
-//! Oxygen-like language. Later stages add typed rules/queries (replacing
-//! Tree-sitter queries), a `.sylven` DSL compiled to runtime tables,
-//! incremental reparsing, and an LSP bridge — all behind these same types.
+//! [`lang::mini_oxygen`] is a hand-written parser for a small Oxygen-like
+//! language. Most languages are `.sylven` specs run by `sylven-runtime`,
+//! behind these same types.
 
 mod engine;
 mod language;

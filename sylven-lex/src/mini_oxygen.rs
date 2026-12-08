@@ -1,9 +1,8 @@
 //! Lexer for "Mini-Oxygen", the small C/JS-like subset of the
 //! [Oxygen](https://github.com/SkuldNorniern/ozone) scripting language used
-//! as Sylven's Stage 1 proof-of-concept (see `plan.md` §14).
+//! as a small proof-of-concept language.
 //!
-//! This is a hand-written, table-free lexer. Later stages move per-language
-//! lexers like this one to `sylven-langs`, generated from `sylven-dsl`.
+//! This is a hand-written, table-free lexer.
 
 use sylven_text::{TextRange, TextSize};
 

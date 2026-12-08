@@ -146,7 +146,7 @@ pub fn compile(spec: &SylvenSpec) -> CompiledSpec {
     let mut context_highlights: Vec<ContextHighlight> = Vec::new();
     for rule in &spec.highlight {
         let HighlightSource::Token(ref token_name) = rule.source else {
-            continue; // NodeField rules require grammar — skip for Stage 5
+            continue; // NodeField rules need a grammar, skipped here
         };
         let Some(&kind) = name_to_kind.get(token_name.as_str()) else {
             continue;

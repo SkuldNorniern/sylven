@@ -4,7 +4,7 @@ use sylven_text::TextRange;
 /// source range it applies to.
 ///
 /// Producing a [`ParseError`] never stops parsing — Sylven is recovery-first
-/// (plan.md §2.1), so the parser always finishes and returns a complete tree
+/// so the parser always finishes and returns a complete tree
 /// alongside any errors.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseError {

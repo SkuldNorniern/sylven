@@ -1,13 +1,9 @@
 //! `sylven-dsl` — parser for `.sylven` language specification files.
 //!
-//! Stage 4 of sylven's roadmap (plan.md §14): a prototype DSL that can
-//! describe a language's tokens, grammar nodes, Pratt expression table,
-//! recovery rules, highlight rules, fold rules, and document-symbol rules in
-//! one `.sylven` file. The goal for this stage is to parse a spec that
-//! describes the same behaviour as the hand-written mini-Oxygen plugin.
-//!
-//! Stage 5 will add a code-generator that compiles a [`SylvenSpec`] into a
-//! [`sylven::LanguagePlugin`] implementation, replacing the hand-written plugins.
+//! a DSL that describes a language's tokens, grammar nodes, Pratt expression
+//! table, recovery rules, highlight rules, fold rules, and document-symbol
+//! rules in one `.sylven` file. `sylven-runtime` compiles a [`SylvenSpec`]
+//! into a [`sylven::LanguagePlugin`].
 //!
 //! # Quick start
 //!

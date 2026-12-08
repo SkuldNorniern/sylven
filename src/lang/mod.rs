@@ -1,9 +1,8 @@
 //! Bundled language plugins.
 //!
-//! Stage 1 has exactly one: [`mini_oxygen`], a hand-written recursive-descent
-//! parser proving the lex → parse → tree pipeline end to end (plan.md §14).
-//! Once `sylven-langs`/`sylven-dsl` exist, plugins like this move there and
-//! this module becomes a thin re-export.
+//! Hand-written plugins: [`mini_oxygen`] is a recursive-descent parser that
+//! shows the lex → parse → tree pipeline end to end; the others are lexer
+//! backed. The bundled `.sylven` specs live in `sylven-runtime`.
 
 pub mod json;
 pub mod markdown;

@@ -20,7 +20,7 @@ use crate::{SyntaxKind, Token, TokenStream};
 /// Token categories produced by [`lex_rust`].
 ///
 /// Tree-node kinds are not defined here — the lexer only produces a flat token
-/// stream. A parser would add node kinds later (Stage 2+).
+/// stream. A parser would add node kinds.
 #[repr(u16)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RustKind {

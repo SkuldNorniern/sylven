@@ -1,9 +1,8 @@
-//! Rust language plugin for Sylven — Stage 1 (lexer-backed).
+//! Rust language plugin for Sylven, backed by a lexer.
 //!
 //! Uses [`lex_rust`] to produce a flat lossless [`SyntaxTree`] and derives
 //! [`SyntaxFeatures`] (highlights, folds, symbols, bracket pairs) directly
-//! from the token stream, without a grammar-driven parse yet. A full
-//! recursive-descent Rust parser replaces this in Stage 2.
+//! from the token stream, without a grammar-driven parse.
 
 use sylven_lex::SyntaxKind;
 use sylven_lex::rust::{RustKind, lex_rust};
@@ -32,7 +31,6 @@ impl LanguagePlugin for RustLanguage {
         let tokens = stream.as_slice();
 
         // Flat tree: FILE node wrapping every token as a direct leaf.
-        // A grammar-driven parser will replace this in Stage 2.
         let mut events = Vec::with_capacity(tokens.len() + 2);
         events.push(ParseEvent::StartNode(FILE));
         for (i, _) in tokens.iter().enumerate() {
