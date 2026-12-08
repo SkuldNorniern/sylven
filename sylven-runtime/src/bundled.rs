@@ -43,6 +43,8 @@ const ELIXIR_SPEC: &str = include_str!("../specs/elixir.sylven");
 const ERLANG_SPEC: &str = include_str!("../specs/erlang.sylven");
 const DART_SPEC: &str = include_str!("../specs/dart.sylven");
 const SCALA_SPEC: &str = include_str!("../specs/scala.sylven");
+const R_SPEC: &str = include_str!("../specs/r.sylven");
+const JULIA_SPEC: &str = include_str!("../specs/julia.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -89,6 +91,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         ERLANG_SPEC,
         DART_SPEC,
         SCALA_SPEC,
+        R_SPEC,
+        JULIA_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -207,7 +211,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 29] = [
+    const NEW_LANGS: [&str; 31] = [
         "javascript",
         "typescript",
         "go",
@@ -237,12 +241,14 @@ mod tests {
         "erlang",
         "dart",
         "scala",
+        "r",
+        "julia",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
         use HighlightKind::{
-            Attribute, Comment, Constant, Function, Keyword, KeywordControl, Namespace, Number,
-            Operator, SectionHeader, String, Type, Variable,
+            Attribute, Comment, Constant, Function, Keyword, KeywordControl, Macro, Namespace,
+            Number, Operator, SectionHeader, String, Type, Variable,
         };
         match id {
             "javascript" => (
@@ -523,6 +529,36 @@ mod tests {
                     ("\"hi\"", String),
                     ("@tailrec", Attribute),
                     ("def", Keyword),
+                ],
+            ),
+            "r" => (
+                "# c\nsquare <- function(x) {\n  if (x > 0) x^2 else NA\n}\nprint(\"hi\")\ny <- 1.5e3 + 2L\n",
+                &[
+                    ("# c", Comment),
+                    ("function", Keyword),
+                    ("if", KeywordControl),
+                    ("else", KeywordControl),
+                    ("NA", Number),
+                    ("print", Function),
+                    ("\"hi\"", String),
+                    ("2L", Number),
+                    ("1.5e3", Number),
+                ],
+            ),
+            "julia" => (
+                "# c\nfunction add(a::Int, b)\n    return a + b\nend\n#= b =#\nprintln(\"hi\", 0x1f, 2.5)\n@time sum([1, 2])\nstruct P end\n",
+                &[
+                    ("# c", Comment),
+                    ("#= b =#", Comment),
+                    ("function", Keyword),
+                    ("add", Function),
+                    ("Int", Type),
+                    ("return", KeywordControl),
+                    ("\"hi\"", String),
+                    ("0x1f", Number),
+                    ("2.5", Number),
+                    ("@time", Macro),
+                    ("struct", Keyword),
                 ],
             ),
             _ => ("", &[]),
@@ -1177,7 +1213,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 36] = [
+        let cases: [(&'static str, &str); 38] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1259,6 +1295,8 @@ mod tests {
             ("erlang", "% c\nf(A) -> \"x\", {A}.\n"),
             ("dart", "// c\nvoid f(int a) { var s = \"x\"; }\n"),
             ("scala", "// c\ndef f(a: Int) = { \"x\" + (a) }\n"),
+            ("r", "# c\nf <- function(a) { \"x\" }\n"),
+            ("julia", "# c\n#= b =#\nf(a) = \"x\" * (a)\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {
