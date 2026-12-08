@@ -1,7 +1,7 @@
 use crate::ast::{
     Assoc, FoldCondition, FoldRule, GrammarItem, HighlightCond, HighlightRule, HighlightSource,
     LanguageMeta, NodeDecl, PrattInfix, PrattPrefix, PrattSpec, RecoveryRule, RecoveryStrategy,
-    SylvenSpec, SymbolRule, TokenDecl, TokenKind,
+    SylvenSpec, SymbolRule, TokenDecl, TokenKind, TokenSymbolRule,
 };
 use crate::lexer::{TK, Token, lex};
 
@@ -159,7 +159,7 @@ impl Parser {
                 "recovery" => spec.recovery = self.parse_recovery_block(),
                 "highlight" => spec.highlight = self.parse_highlight_block(),
                 "fold" => spec.fold = self.parse_fold_block(),
-                "symbols" => spec.symbols = self.parse_symbols_block(),
+                "symbols" => (spec.symbols, spec.token_symbols) = self.parse_symbols_block(),
                 other => {
                     self.error(format!("unknown block `{other}`"));
                     self.skip_to_rbrace();
@@ -516,29 +516,7 @@ impl Parser {
             let mut when = Vec::new();
             let source = if first == "token" {
                 let name = self.expect_word().unwrap_or_default();
-                // `before "x"`, `after "x"`, `capitalized`, any number of them
-                loop {
-                    if self.at_word("before") || self.at_word("after") {
-                        let before = self.at_word("before");
-                        self.advance();
-                        let Some(text) = self.expect_str() else {
-                            break;
-                        };
-                        when.push(if before {
-                            HighlightCond::Before(text)
-                        } else {
-                            HighlightCond::After(text)
-                        });
-                    } else if self.at_word("capitalized") {
-                        self.advance();
-                        when.push(HighlightCond::Capitalized);
-                    } else if self.at_word("upper") {
-                        self.advance();
-                        when.push(HighlightCond::Upper);
-                    } else {
-                        break;
-                    }
-                }
+                when = self.parse_conds();
                 HighlightSource::Token(name)
             } else {
                 // `Node.field` — split on the first dot.
@@ -601,17 +579,56 @@ impl Parser {
         rules
     }
 
+    /// `before "x"`, `after "x"`, `capitalized`, `upper`, any number of them.
+    fn parse_conds(&mut self) -> Vec<HighlightCond> {
+        let mut when = Vec::new();
+        loop {
+            if self.at_word("before") || self.at_word("after") {
+                let before = self.at_word("before");
+                self.advance();
+                let Some(text) = self.expect_str() else {
+                    break;
+                };
+                when.push(if before {
+                    HighlightCond::Before(text)
+                } else {
+                    HighlightCond::After(text)
+                });
+            } else if self.at_word("capitalized") {
+                self.advance();
+                when.push(HighlightCond::Capitalized);
+            } else if self.at_word("upper") {
+                self.advance();
+                when.push(HighlightCond::Upper);
+            } else {
+                break;
+            }
+        }
+        when
+    }
+
     // --- symbols {} ---
 
-    fn parse_symbols_block(&mut self) -> Vec<SymbolRule> {
+    fn parse_symbols_block(&mut self) -> (Vec<SymbolRule>, Vec<TokenSymbolRule>) {
         let mut rules = Vec::new();
+        let mut token_rules = Vec::new();
         if !self.expect(TK::LBrace) {
-            return rules;
+            return (rules, token_rules);
         }
         while !self.at(TK::RBrace) && !self.at_eof() {
             let Some(source) = self.expect_word() else {
                 break;
             };
+            if source == "token" {
+                let token = self.expect_word().unwrap_or_default();
+                let when = self.parse_conds();
+                if !self.expect(TK::Arrow) {
+                    break;
+                }
+                let kind = self.expect_word().unwrap_or_default();
+                token_rules.push(TokenSymbolRule { token, when, kind });
+                continue;
+            }
             match source.find('.') {
                 None => {
                     self.error(format!("expected `Node.field` in symbols, got `{source}`"));
@@ -629,7 +646,7 @@ impl Parser {
             }
         }
         self.expect(TK::RBrace);
-        rules
+        (rules, token_rules)
     }
 }
 
@@ -933,6 +950,18 @@ grammar {
         let sym = spec.symbols.iter().find(|s| s.node == "FnDecl").unwrap();
         assert_eq!(sym.field, "name");
         assert_eq!(sym.kind, "function");
+    }
+
+    #[test]
+    fn token_symbol_rules() {
+        let src = "language { id \"t\" extensions [\".t\"] }
+tokens { kw [\"fn\"] ident /[a-z]+/ }
+symbols { token ident after \"fn\" -> function }";
+        let spec = ok(src);
+        let rule = &spec.token_symbols[0];
+        assert_eq!(rule.token, "ident");
+        assert_eq!(rule.when, vec![HighlightCond::After("fn".into())]);
+        assert_eq!(rule.kind, "function");
     }
 
     #[test]

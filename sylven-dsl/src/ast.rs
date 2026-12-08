@@ -9,6 +9,7 @@ pub struct SylvenSpec {
     pub highlight: Vec<HighlightRule>,
     pub fold: Vec<FoldRule>,
     pub symbols: Vec<SymbolRule>,
+    pub token_symbols: Vec<TokenSymbolRule>,
 }
 
 /// Language metadata: identity and comment syntax.
@@ -158,6 +159,15 @@ pub struct FoldRule {
 pub enum FoldCondition {
     Multiline,
     Always,
+}
+
+/// A `token ident after "fn" -> function` rule in the `symbols {}` block:
+/// a token that names a symbol when its neighbours say so.
+#[derive(Debug, Clone)]
+pub struct TokenSymbolRule {
+    pub token: String,
+    pub when: Vec<HighlightCond>,
+    pub kind: String,
 }
 
 /// One rule in the `symbols {}` block.

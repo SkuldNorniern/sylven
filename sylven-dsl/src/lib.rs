@@ -24,6 +24,6 @@ mod parser;
 pub use ast::{
     Assoc, FoldCondition, FoldRule, GrammarItem, HighlightCond, HighlightRule, HighlightSource,
     LanguageMeta, NodeDecl, PrattInfix, PrattPrefix, PrattSpec, RecoveryRule, RecoveryStrategy,
-    SylvenSpec, SymbolRule, TokenDecl, TokenKind,
+    SylvenSpec, SymbolRule, TokenDecl, TokenKind, TokenSymbolRule,
 };
 pub use parser::{DslError, parse_spec};
