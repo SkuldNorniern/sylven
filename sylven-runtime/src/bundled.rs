@@ -37,6 +37,8 @@ const DOCKERFILE_SPEC: &str = include_str!("../specs/dockerfile.sylven");
 const MAKEFILE_SPEC: &str = include_str!("../specs/makefile.sylven");
 const CMAKE_SPEC: &str = include_str!("../specs/cmake.sylven");
 const GITIGNORE_SPEC: &str = include_str!("../specs/gitignore.sylven");
+const HASKELL_SPEC: &str = include_str!("../specs/haskell.sylven");
+const OCAML_SPEC: &str = include_str!("../specs/ocaml.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -77,6 +79,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         MAKEFILE_SPEC,
         CMAKE_SPEC,
         GITIGNORE_SPEC,
+        HASKELL_SPEC,
+        OCAML_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -195,7 +199,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 23] = [
+    const NEW_LANGS: [&str; 25] = [
         "javascript",
         "typescript",
         "go",
@@ -219,12 +223,14 @@ mod tests {
         "makefile",
         "cmake",
         "gitignore",
+        "haskell",
+        "ocaml",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
         use HighlightKind::{
-            Attribute, Comment, Constant, Function, Keyword, KeywordControl, Number, Operator,
-            SectionHeader, String, Type, Variable,
+            Attribute, Comment, Constant, Function, Keyword, KeywordControl, Namespace, Number,
+            Operator, SectionHeader, String, Type, Variable,
         };
         match id {
             "javascript" => (
@@ -418,6 +424,36 @@ mod tests {
                     ("!", Operator),
                     ("*", Operator),
                     ("**", Operator),
+                ],
+            ),
+            "haskell" => (
+                "-- c\n{- b -}\nmodule Main where\nimport Data.List\nmain :: IO ()\nmain = putStrLn \"hi\" >> print (0x1f + 2.5) -- d\n",
+                &[
+                    ("-- c", Comment),
+                    ("{- b -}", Comment),
+                    ("module", Keyword),
+                    ("where", Keyword),
+                    ("main", Function),
+                    ("IO", Type),
+                    ("\"hi\"", String),
+                    ("0x1f", Number),
+                    ("2.5", Number),
+                    ("Main", Namespace),
+                ],
+            ),
+            "ocaml" => (
+                "(* c *)\nlet rec fact n = if n <= 1 then 1 else n * fact (n - 1)\nlet s = \"hi\" and c = 'x'\ntype t = int list\n",
+                &[
+                    ("(* c *)", Comment),
+                    ("let", Keyword),
+                    ("rec", Keyword),
+                    ("fact", Function),
+                    ("if", KeywordControl),
+                    ("then", KeywordControl),
+                    ("\"hi\"", String),
+                    ("'x'", String),
+                    ("1", Number),
+                    ("int", Type),
                 ],
             ),
             _ => ("", &[]),
@@ -1071,7 +1107,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 30] = [
+        let cases: [(&'static str, &str); 32] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1147,6 +1183,8 @@ mod tests {
             ("makefile", "# c\nall: a.o\n\t$(CC) \"x\" (a)\n"),
             ("cmake", "# c\nset(X \"a\")\n#[[ b ]]\n"),
             ("gitignore", "# c\n*.log\n!a/**\n"),
+            ("haskell", "-- c\n{- b -}\nf = (\"x\", 'a')\n"),
+            ("ocaml", "(* c *)\nlet f (a : 'b) = \"x\"\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {
