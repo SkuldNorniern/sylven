@@ -41,6 +41,8 @@ const HASKELL_SPEC: &str = include_str!("../specs/haskell.sylven");
 const OCAML_SPEC: &str = include_str!("../specs/ocaml.sylven");
 const ELIXIR_SPEC: &str = include_str!("../specs/elixir.sylven");
 const ERLANG_SPEC: &str = include_str!("../specs/erlang.sylven");
+const DART_SPEC: &str = include_str!("../specs/dart.sylven");
+const SCALA_SPEC: &str = include_str!("../specs/scala.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -85,6 +87,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         OCAML_SPEC,
         ELIXIR_SPEC,
         ERLANG_SPEC,
+        DART_SPEC,
+        SCALA_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -203,7 +207,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 27] = [
+    const NEW_LANGS: [&str; 29] = [
         "javascript",
         "typescript",
         "go",
@@ -231,6 +235,8 @@ mod tests {
         "ocaml",
         "elixir",
         "erlang",
+        "dart",
+        "scala",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
@@ -486,6 +492,37 @@ mod tests {
                     ("A", Variable),
                     ("\"~p~n\"", String),
                     ("0", Number),
+                ],
+            ),
+            "dart" => (
+                "// c\nimport 'dart:io';\nclass Box<T> extends Base {\n  final int n = 0x1f;\n  @override\n  String run(String a) => \"x$a\";\n}\n",
+                &[
+                    ("// c", Comment),
+                    ("import", Keyword),
+                    ("'dart:io'", String),
+                    ("class", Keyword),
+                    ("Box", Type),
+                    ("final", Keyword),
+                    ("int", Type),
+                    ("0x1f", Number),
+                    ("@override", Attribute),
+                    ("run", Function),
+                    ("\"x$a\"", String),
+                ],
+            ),
+            "scala" => (
+                "// c\nobject App extends Base {\n  val n: Int = 0x1f\n  def run(a: String): Unit = println(\"hi\")\n  @tailrec def f() = ()\n}\n",
+                &[
+                    ("// c", Comment),
+                    ("object", Keyword),
+                    ("App", Type),
+                    ("val", Keyword),
+                    ("Int", Type),
+                    ("0x1f", Number),
+                    ("run", Function),
+                    ("\"hi\"", String),
+                    ("@tailrec", Attribute),
+                    ("def", Keyword),
                 ],
             ),
             _ => ("", &[]),
@@ -1140,7 +1177,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 34] = [
+        let cases: [(&'static str, &str); 36] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1220,6 +1257,8 @@ mod tests {
             ("ocaml", "(* c *)\nlet f (a : 'b) = \"x\"\n"),
             ("elixir", "# c\ndef f(a), do: \"x\" <> (a)\n"),
             ("erlang", "% c\nf(A) -> \"x\", {A}.\n"),
+            ("dart", "// c\nvoid f(int a) { var s = \"x\"; }\n"),
+            ("scala", "// c\ndef f(a: Int) = { \"x\" + (a) }\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {
