@@ -10,7 +10,7 @@ use sylven_parse::{ParseEvent, TokenId, build_tree};
 use sylven_text::{LineIndex, TextRange, TextSize, TextSnapshot};
 
 use crate::{
-    LanguageId, LanguagePlugin, ParseResult, SyntaxFeatures,
+    CommentTokens, LanguageId, LanguagePlugin, ParseResult, SyntaxFeatures,
     result::{Highlight, HighlightKind, Injection, SymbolInfo, SymbolKind},
 };
 
@@ -23,6 +23,13 @@ pub struct MarkdownLanguage;
 impl LanguagePlugin for MarkdownLanguage {
     fn id(&self) -> LanguageId {
         LanguageId("markdown")
+    }
+
+    fn comment_tokens(&self) -> CommentTokens {
+        CommentTokens {
+            line: None,
+            block: Some(("<!--".into(), "-->".into())),
+        }
     }
 
     fn parse(&self, snapshot: &TextSnapshot) -> ParseResult {

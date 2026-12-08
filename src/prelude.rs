@@ -5,8 +5,8 @@
 //! ```
 
 pub use crate::{
-    LanguageId, LanguagePlugin, LanguageRegistry, ParseResult, SyntaxEngine, SyntaxFeatures,
-    SyntaxSession,
+    CommentTokens, LanguageId, LanguagePlugin, LanguageRegistry, ParseResult, SyntaxEngine,
+    SyntaxFeatures, SyntaxSession,
 };
 pub use sylven_lex::{SyntaxKind, Token, TokenStream};
 pub use sylven_parse::{ParseError, ParseEvent, Parser};

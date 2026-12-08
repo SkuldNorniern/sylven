@@ -10,6 +10,15 @@ use crate::ParseResult;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LanguageId(pub &'static str);
 
+/// How a language writes comments, for toggling them in an editor.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CommentTokens {
+    /// Line comment opener, e.g. `//`.
+    pub line: Option<String>,
+    /// Block comment open and close, e.g. `/*` and `*/`.
+    pub block: Option<(String, String)>,
+}
+
 /// A language plugin: given a [`TextSnapshot`], produce a [`ParseResult`].
 ///
 /// Hand-written plugins (like `mini_oxygen`) are recursive-descent parsers
@@ -27,5 +36,10 @@ pub trait LanguagePlugin: Send + Sync {
     /// folds run to the next heading) says no and always gets a full parse.
     fn regional(&self) -> bool {
         true
+    }
+
+    /// The comment syntax of the language; empty when it has none.
+    fn comment_tokens(&self) -> CommentTokens {
+        CommentTokens::default()
     }
 }

@@ -10,7 +10,7 @@ use sylven_parse::{ParseEvent, TokenId, build_tree};
 use sylven_text::{LineIndex, TextRange, TextSize, TextSnapshot};
 
 use crate::{
-    LanguageId, LanguagePlugin, ParseResult, SyntaxFeatures,
+    CommentTokens, LanguageId, LanguagePlugin, ParseResult, SyntaxFeatures,
     result::{Highlight, HighlightKind},
 };
 
@@ -23,6 +23,13 @@ pub struct JsonLanguage;
 impl LanguagePlugin for JsonLanguage {
     fn id(&self) -> LanguageId {
         LanguageId("json")
+    }
+
+    fn comment_tokens(&self) -> CommentTokens {
+        CommentTokens {
+            line: Some("//".into()),
+            block: Some(("/*".into(), "*/".into())),
+        }
     }
 
     fn parse(&self, snapshot: &TextSnapshot) -> ParseResult {

@@ -10,7 +10,7 @@ use sylven_parse::{ParseEvent, TokenId, build_tree};
 use sylven_text::{LineIndex, TextRange, TextSize, TextSnapshot};
 
 use crate::{
-    LanguageId, LanguagePlugin, ParseResult, SyntaxFeatures,
+    CommentTokens, LanguageId, LanguagePlugin, ParseResult, SyntaxFeatures,
     result::{Highlight, HighlightKind, SymbolInfo, SymbolKind},
 };
 
@@ -23,6 +23,13 @@ pub struct RustLanguage;
 impl LanguagePlugin for RustLanguage {
     fn id(&self) -> LanguageId {
         LanguageId("rust")
+    }
+
+    fn comment_tokens(&self) -> CommentTokens {
+        CommentTokens {
+            line: Some("//".into()),
+            block: Some(("/*".into(), "*/".into())),
+        }
     }
 
     fn parse(&self, snapshot: &TextSnapshot) -> ParseResult {
@@ -282,6 +289,13 @@ fn derive_brackets(tokens: &[sylven_lex::Token], source: &str) -> Vec<(TextRange
 mod tests {
     use super::*;
     use sylven_text::{DocumentId, RevisionId};
+
+    #[test]
+    fn comment_tokens_are_slashes() {
+        let c = RustLanguage.comment_tokens();
+        assert_eq!(c.line.as_deref(), Some("//"));
+        assert_eq!(c.block, Some(("/*".to_string(), "*/".to_string())));
+    }
 
     fn parse(source: &str) -> ParseResult {
         let snap = TextSnapshot::new(DocumentId(0), RevisionId(0), source);

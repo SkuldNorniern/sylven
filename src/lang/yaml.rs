@@ -10,7 +10,7 @@ use sylven_parse::{ParseEvent, TokenId, build_tree};
 use sylven_text::{LineIndex, TextRange, TextSize, TextSnapshot};
 
 use crate::{
-    LanguageId, LanguagePlugin, ParseResult, SyntaxFeatures,
+    CommentTokens, LanguageId, LanguagePlugin, ParseResult, SyntaxFeatures,
     result::{Highlight, HighlightKind, SymbolInfo, SymbolKind},
 };
 
@@ -23,6 +23,13 @@ pub struct YamlLanguage;
 impl LanguagePlugin for YamlLanguage {
     fn id(&self) -> LanguageId {
         LanguageId("yaml")
+    }
+
+    fn comment_tokens(&self) -> CommentTokens {
+        CommentTokens {
+            line: Some("#".into()),
+            block: None,
+        }
     }
 
     fn parse(&self, snapshot: &TextSnapshot) -> ParseResult {

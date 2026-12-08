@@ -26,7 +26,7 @@ pub mod lang;
 pub mod prelude;
 
 pub use engine::SyntaxEngine;
-pub use language::{LanguageId, LanguagePlugin};
+pub use language::{CommentTokens, LanguageId, LanguagePlugin};
 pub use registry::LanguageRegistry;
 pub use result::{
     Highlight, HighlightKind, Injection, ParseResult, SymbolInfo, SymbolKind, SyntaxFeatures,

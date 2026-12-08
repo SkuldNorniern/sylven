@@ -6,6 +6,7 @@
 //! expressions). It demonstrates the full lex → parse → tree pipeline,
 //! including recovery from malformed input.
 
+use crate::CommentTokens;
 use sylven_lex::SyntaxKind;
 use sylven_lex::mini_oxygen::{MiniOxygenKind as K, lex};
 use sylven_parse::{Parser, build_tree};
@@ -65,6 +66,13 @@ pub struct MiniOxygen;
 impl LanguagePlugin for MiniOxygen {
     fn id(&self) -> LanguageId {
         LanguageId("mini-oxygen")
+    }
+
+    fn comment_tokens(&self) -> CommentTokens {
+        CommentTokens {
+            line: Some("//".into()),
+            block: None,
+        }
     }
 
     fn parse(&self, snapshot: &TextSnapshot) -> ParseResult {
