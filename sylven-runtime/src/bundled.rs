@@ -39,6 +39,8 @@ const CMAKE_SPEC: &str = include_str!("../specs/cmake.sylven");
 const GITIGNORE_SPEC: &str = include_str!("../specs/gitignore.sylven");
 const HASKELL_SPEC: &str = include_str!("../specs/haskell.sylven");
 const OCAML_SPEC: &str = include_str!("../specs/ocaml.sylven");
+const ELIXIR_SPEC: &str = include_str!("../specs/elixir.sylven");
+const ERLANG_SPEC: &str = include_str!("../specs/erlang.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -81,6 +83,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         GITIGNORE_SPEC,
         HASKELL_SPEC,
         OCAML_SPEC,
+        ELIXIR_SPEC,
+        ERLANG_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -199,7 +203,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 25] = [
+    const NEW_LANGS: [&str; 27] = [
         "javascript",
         "typescript",
         "go",
@@ -225,6 +229,8 @@ mod tests {
         "gitignore",
         "haskell",
         "ocaml",
+        "elixir",
+        "erlang",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
@@ -454,6 +460,32 @@ mod tests {
                     ("'x'", String),
                     ("1", Number),
                     ("int", Type),
+                ],
+            ),
+            "elixir" => (
+                "# c\ndefmodule Greeter do\n  @moduledoc \"hi\"\n  def hello(name) do\n    IO.puts(\"hi #{name}\")\n    :ok\n  end\nend\n",
+                &[
+                    ("# c", Comment),
+                    ("defmodule", Keyword),
+                    ("Greeter", Type),
+                    ("@moduledoc", Attribute),
+                    ("def", Keyword),
+                    ("hello", Function),
+                    ("\"hi\"", String),
+                    ("ok", Constant),
+                    ("end", Keyword),
+                ],
+            ),
+            "erlang" => (
+                "% c\n-module(demo).\n-export([add/2]).\nadd(A, B) when A > 0 -> A + B;\nadd(_, B) -> io:format(\"~p~n\", [B]), 0.\n",
+                &[
+                    ("% c", Comment),
+                    ("module", Attribute),
+                    ("add", Function),
+                    ("when", KeywordControl),
+                    ("A", Variable),
+                    ("\"~p~n\"", String),
+                    ("0", Number),
                 ],
             ),
             _ => ("", &[]),
@@ -1107,7 +1139,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 32] = [
+        let cases: [(&'static str, &str); 34] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1185,6 +1217,8 @@ mod tests {
             ("gitignore", "# c\n*.log\n!a/**\n"),
             ("haskell", "-- c\n{- b -}\nf = (\"x\", 'a')\n"),
             ("ocaml", "(* c *)\nlet f (a : 'b) = \"x\"\n"),
+            ("elixir", "# c\ndef f(a), do: \"x\" <> (a)\n"),
+            ("erlang", "% c\nf(A) -> \"x\", {A}.\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {
