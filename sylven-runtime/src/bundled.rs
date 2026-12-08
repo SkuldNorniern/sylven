@@ -47,6 +47,8 @@ const R_SPEC: &str = include_str!("../specs/r.sylven");
 const JULIA_SPEC: &str = include_str!("../specs/julia.sylven");
 const NIX_SPEC: &str = include_str!("../specs/nix.sylven");
 const HCL_SPEC: &str = include_str!("../specs/hcl.sylven");
+const PROTOBUF_SPEC: &str = include_str!("../specs/protobuf.sylven");
+const GRAPHQL_SPEC: &str = include_str!("../specs/graphql.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -97,6 +99,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         JULIA_SPEC,
         NIX_SPEC,
         HCL_SPEC,
+        PROTOBUF_SPEC,
+        GRAPHQL_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -215,7 +219,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 33] = [
+    const NEW_LANGS: [&str; 35] = [
         "javascript",
         "typescript",
         "go",
@@ -249,12 +253,14 @@ mod tests {
         "julia",
         "nix",
         "hcl",
+        "protobuf",
+        "graphql",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
         use HighlightKind::{
             Attribute, Comment, Constant, Function, Keyword, KeywordControl, Macro, Namespace,
-            Number, Operator, SectionHeader, String, Type, Variable,
+            Number, Operator, Property, SectionHeader, String, Type, Variable,
         };
         match id {
             "javascript" => (
@@ -592,6 +598,39 @@ mod tests {
                     ("string", Type),
                     ("// d", Comment),
                     ("variable", Keyword),
+                ],
+            ),
+            "protobuf" => (
+                "// c\nsyntax = \"proto3\";\nmessage Foo {\n  string name = 1;\n  repeated int32 ids = 2;\n}\nservice S { rpc Get (Foo) returns (Foo); }\n",
+                &[
+                    ("// c", Comment),
+                    ("syntax", Keyword),
+                    ("\"proto3\"", String),
+                    ("message", Keyword),
+                    ("Foo", Type),
+                    ("string", Type),
+                    ("1", Number),
+                    ("repeated", Keyword),
+                    ("int32", Type),
+                    ("rpc", Keyword),
+                    ("Get", Function),
+                    ("returns", Keyword),
+                ],
+            ),
+            "graphql" => (
+                "# c\nquery Q($id: ID!, $n: Int = 5) {\n  user(id: $id) @include(if: true) { name }\n}\ntype User { name: String }\n",
+                &[
+                    ("# c", Comment),
+                    ("query", Keyword),
+                    ("Q", Function),
+                    ("$id", Variable),
+                    ("ID", Type),
+                    ("Int", Type),
+                    ("5", Number),
+                    ("@include", Attribute),
+                    ("type", Keyword),
+                    ("User", Type),
+                    ("name", Property),
                 ],
             ),
             _ => ("", &[]),
@@ -1246,7 +1285,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 40] = [
+        let cases: [(&'static str, &str); 42] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1332,6 +1371,8 @@ mod tests {
             ("julia", "# c\n#= b =#\nf(a) = \"x\" * (a)\n"),
             ("nix", "# c\n{ a = \"x\"; b = ''y''; }\n"),
             ("hcl", "# c\nr \"a\" { b = [\"x\"] } /* d */\n"),
+            ("protobuf", "// c\nmessage M { string a = 1; }\n"),
+            ("graphql", "# c\nquery Q($a: Int) { f(a: \"x\") }\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {

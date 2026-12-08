@@ -1,0 +1,113 @@
+language {
+  id "protobuf"
+  extensions [".proto"]
+  comment.line "//"
+  comment.block "/*" "*/"
+}
+
+tokens {
+  keyword [
+    "syntax", "package", "import", "option", "message", "enum", "service", "rpc", "returns",
+    "stream", "extend", "extensions", "reserved", "oneof", "map", "repeated", "optional",
+    "required", "group", "to", "max", "public", "weak"
+  ]
+  const.lit [
+    "true", "false"
+  ]
+  builtin.type [
+    "double", "float", "int32", "int64", "uint32", "uint64", "sint32", "sint64", "fixed32",
+    "fixed64", "sfixed32", "sfixed64", "bool", "string", "bytes"
+  ]
+  line.comment  "//" to newline
+  block.comment "/*" to "*/"
+  ident         /[a-zA-Z_][a-zA-Z0-9_]*/
+  hex           /0x[0-9a-fA-F_]+/
+  float         /[0-9]+\.[0-9]+/
+  int           /[0-9]+/
+  string        /"([^"\\]|\\.)*"/
+  char.lit      /'([^'\\]|\\.)*'/
+  whitespace    /\s+/ trivia
+  "==="  eqeqeq
+  "!=="  neqeq
+  ">>="  shreq
+  "<<="  shleq
+  "..."  ellipsis
+  "**="  powreq
+  "??="  nulleq
+  "=>"   fatarrow
+  "->"   arrow
+  "::"   coloncolon
+  "=="   eqeq
+  "!="   ne
+  "<="   le
+  ">="   ge
+  "<<"   shl
+  ">>"   shr
+  "++"   inc
+  "--"   dec
+  "+="   pluseq
+  "-="   minuseq
+  "*="   stareq
+  "/="   slasheq
+  "%="   percenteq
+  "&="   ampeq
+  "|="   pipeq
+  "^="   careteq
+  "&&"   andand
+  "||"   oror
+  "??"   nullish
+  "?."   optchain
+  "**"   pow
+  "("    lparen
+  ")"    rparen
+  "{"    lbrace
+  "}"    rbrace
+  "["    lbracket
+  "]"    rbracket
+  "+"    plus
+  "-"    minus
+  "*"    star
+  "/"    slash
+  "%"    percent
+  "&"    amp
+  "|"    pipe
+  "^"    caret
+  "!"    bang
+  "~"    tilde
+  "<"    lt
+  ">"    gt
+  "="    eq
+  "?"    question
+  "."    dot
+  ":"    colon
+  ";"    semicolon
+  ","    comma
+  "#"    hash
+  "@"    at
+  "$"    dollar
+  "\\"   backslash
+}
+
+highlight {
+  token ident after "rpc" -> function
+  token ident after "message" -> type
+  token ident after "enum" -> type
+  token ident after "service" -> type
+  token ident after "extend" -> type
+  token ident before "=" -> property
+  token ident capitalized -> type
+  token keyword       -> keyword
+  token builtin.type  -> type
+  token const.lit     -> number
+  token string        -> string
+  token char.lit      -> string
+  token hex           -> number
+  token float         -> number
+  token int           -> number
+  token line.comment  -> comment
+  token block.comment -> comment
+}
+
+fold {
+  Block when multiline
+}
