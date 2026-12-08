@@ -43,6 +43,20 @@ pub struct CompiledSpec {
     pub nodes: Vec<CompiledNode>,
     /// Compiled symbol extraction rules derived from the `symbols {}` block.
     pub symbol_rules: Vec<CompiledSymbolRule>,
+    /// Symbols named by a token and what is around it.
+    pub token_symbols: Vec<CompiledTokenSymbol>,
+    /// Line comment opener from the `language {}` block.
+    pub comment_line: Option<String>,
+    /// Block comment delimiters from the `language {}` block.
+    pub comment_block: Option<(String, String)>,
+}
+
+/// A token that names a symbol when its neighbours hold.
+#[derive(Debug, Clone)]
+pub struct CompiledTokenSymbol {
+    pub token: SyntaxKind,
+    pub when: Vec<HighlightCond>,
+    pub kind: SymbolKind,
 }
 
 // ── Compiled grammar types ─────────────────────────────────────────────────────
@@ -165,6 +179,18 @@ pub fn compile(spec: &SylvenSpec) -> CompiledSpec {
         }
     }
 
+    let token_symbols = spec
+        .token_symbols
+        .iter()
+        .filter_map(|rule| {
+            Some(CompiledTokenSymbol {
+                token: *name_to_kind.get(rule.token.as_str())?,
+                when: rule.when.clone(),
+                kind: parse_symbol_kind(&rule.kind)?,
+            })
+        })
+        .collect();
+
     // Detect bracket pairs from Literal tokens whose text is a bracket char.
     let bracket_chars: &[(&str, &str)] = &[("(", ")"), ("{", "}"), ("[", "]")];
     let mut bracket_pairs: Vec<(SyntaxKind, SyntaxKind)> = Vec::new();
@@ -241,6 +267,9 @@ pub fn compile(spec: &SylvenSpec) -> CompiledSpec {
         fold_brackets,
         nodes,
         symbol_rules,
+        token_symbols,
+        comment_line: spec.language.comment_line.clone(),
+        comment_block: spec.language.comment_block.clone(),
     }
 }
 
@@ -505,11 +534,11 @@ fn find_field_kind_in_item(
 fn parse_symbol_kind(s: &str) -> Option<SymbolKind> {
     Some(match s {
         "function" => SymbolKind::Function,
-        "struct" => SymbolKind::Struct,
+        "struct" | "class" => SymbolKind::Struct,
         "enum" => SymbolKind::Enum,
-        "trait" => SymbolKind::Trait,
+        "trait" | "interface" => SymbolKind::Trait,
         "impl" => SymbolKind::Impl,
-        "module" => SymbolKind::Module,
+        "module" | "namespace" => SymbolKind::Module,
         "constant" => SymbolKind::Constant,
         "type" => SymbolKind::TypeAlias,
         "macro" => SymbolKind::Macro,

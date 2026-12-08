@@ -1,4 +1,6 @@
-use sylven::{Highlight, LanguageId, LanguagePlugin, ParseResult, SymbolInfo, SyntaxFeatures};
+use sylven::{
+    CommentTokens, Highlight, LanguageId, LanguagePlugin, ParseResult, SymbolInfo, SyntaxFeatures,
+};
 use sylven_lex::{SyntaxKind, Token, TokenStream};
 use sylven_parse::{Parser, build_tree};
 use sylven_text::{TextRange, TextSize, TextSnapshot};
@@ -38,7 +40,14 @@ impl LanguagePlugin for RuntimePlugin {
     /// a rule that looks at a token's neighbours can change with an edit
     /// outside the token, so those languages always parse whole.
     fn regional(&self) -> bool {
-        self.spec.context_highlights.is_empty()
+        self.spec.context_highlights.is_empty() && self.spec.token_symbols.is_empty()
+    }
+
+    fn comment_tokens(&self) -> CommentTokens {
+        CommentTokens {
+            line: self.spec.comment_line.clone(),
+            block: self.spec.comment_block.clone(),
+        }
     }
 
     fn parse(&self, snapshot: &TextSnapshot) -> ParseResult {
@@ -68,7 +77,7 @@ impl LanguagePlugin for RuntimePlugin {
 
         // 3. Derive syntax features from the token stream and tree.
         let mut features = derive_features(tokens, source, &self.spec);
-        features.symbols = extract_symbols(&tree, &self.spec);
+        features.symbols.extend(extract_symbols(&tree, &self.spec));
 
         ParseResult {
             tree,
@@ -289,6 +298,7 @@ fn derive_features(tokens: &[Token], source: &str, spec: &CompiledSpec) -> Synta
     let mut highlights: Vec<Highlight> = Vec::new();
     let mut brackets: Vec<(TextRange, TextRange)> = Vec::new();
     let mut folds: Vec<TextRange> = Vec::new();
+    let mut symbols: Vec<SymbolInfo> = Vec::new();
 
     // Stack of (open_kind, open_range) for bracket matching.
     // one stack per opener kind: a closer pairs with the latest opener of
@@ -316,6 +326,30 @@ fn derive_features(tokens: &[Token], source: &str, spec: &CompiledSpec) -> Synta
                 range: tok.range,
                 kind: hk,
             });
+        }
+
+        for rule in spec.token_symbols.iter().filter(|r| r.token == tok.kind) {
+            if rule.when.iter().all(|w| holds(w, tokens, i, source)) {
+                let decl_start = tokens[..i]
+                    .iter()
+                    .rev()
+                    .find(|t| !is_trivia(t.kind))
+                    .map_or(tok.range.start(), |t| t.range.start());
+                symbols.push(SymbolInfo {
+                    name: text_of(tok, source).to_string(),
+                    name_range: tok.range,
+                    decl_range: TextRange::new(decl_start, tok.range.end()),
+                    kind: rule.kind,
+                });
+            }
+        }
+
+        // a block comment over several lines folds
+        if spec.fold_brackets
+            && tok.kind == SyntaxKind::COMMENT
+            && text_of(tok, source).contains('\n')
+        {
+            folds.push(tok.range);
         }
 
         if spec.fold_brackets {
@@ -350,6 +384,7 @@ fn derive_features(tokens: &[Token], source: &str, spec: &CompiledSpec) -> Synta
         highlights,
         folds,
         brackets,
+        symbols,
         ..Default::default()
     }
 }
@@ -440,6 +475,63 @@ fold { Block when multiline }
 
     fn snap(source: &str) -> TextSnapshot {
         TextSnapshot::new(DocumentId(0), RevisionId(0), source)
+    }
+
+    const SYMS: &str = r#"
+language { id "syms" extensions [".s"] comment.line "//" comment.block "/*" "*/" }
+tokens {
+  keyword ["fn", "struct"]
+  ident /[a-zA-Z_][a-zA-Z0-9_]*/
+  block.comment "/*" to "*/"
+  line.comment "//" to newline
+  whitespace /\s+/ trivia
+  "{" lbrace
+  "}" rbrace
+}
+fold { Block when multiline }
+symbols {
+  token ident after "fn" -> function
+  token ident after "struct" -> struct
+}
+"#;
+
+    #[test]
+    fn token_symbols_name_what_follows_a_keyword() {
+        let plugin = RuntimePlugin::new(compile(&parse_spec(SYMS).unwrap()));
+        let src = "fn run() {}
+struct Box {}
+/* a
+ b */
+fn";
+        let syms = plugin.parse(&snap(src)).features.symbols;
+        let got: Vec<_> = syms.iter().map(|s| (s.name.as_str(), s.kind)).collect();
+        assert_eq!(
+            got,
+            [
+                ("run", sylven::SymbolKind::Function),
+                ("Box", sylven::SymbolKind::Struct)
+            ]
+        );
+        assert_eq!(syms[0].decl_range.start().to_usize(), 0);
+        assert!(!plugin.regional());
+    }
+
+    #[test]
+    fn multiline_block_comments_fold() {
+        let plugin = RuntimePlugin::new(compile(&parse_spec(SYMS).unwrap()));
+        let src = "/* a
+ b */ /* c */";
+        let folds = plugin.parse(&snap(src)).features.folds;
+        assert_eq!(folds.len(), 1);
+        assert_eq!(folds[0].end().to_usize(), 10);
+    }
+
+    #[test]
+    fn comment_tokens_come_from_the_language_block() {
+        let plugin = RuntimePlugin::new(compile(&parse_spec(SYMS).unwrap()));
+        let c = plugin.comment_tokens();
+        assert_eq!(c.line.as_deref(), Some("//"));
+        assert_eq!(c.block, Some(("/*".to_string(), "*/".to_string())));
     }
 
     #[test]
