@@ -51,6 +51,8 @@ const PROTOBUF_SPEC: &str = include_str!("../specs/protobuf.sylven");
 const GRAPHQL_SPEC: &str = include_str!("../specs/graphql.sylven");
 const LATEX_SPEC: &str = include_str!("../specs/latex.sylven");
 const PERL_SPEC: &str = include_str!("../specs/perl.sylven");
+const FORTRAN_SPEC: &str = include_str!("../specs/fortran.sylven");
+const OBJC_SPEC: &str = include_str!("../specs/objc.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -105,6 +107,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         GRAPHQL_SPEC,
         LATEX_SPEC,
         PERL_SPEC,
+        FORTRAN_SPEC,
+        OBJC_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -223,7 +227,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 37] = [
+    const NEW_LANGS: [&str; 39] = [
         "javascript",
         "typescript",
         "go",
@@ -261,6 +265,8 @@ mod tests {
         "graphql",
         "latex",
         "perl",
+        "fortran",
+        "objc",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
@@ -667,6 +673,43 @@ mod tests {
                     ("else", KeywordControl),
                     ("'no'", String),
                     ("=pod\n\nDoc\n\n=cut", Comment),
+                ],
+            ),
+            "fortran" => (
+                "! c\nprogram demo\n  implicit none\n  integer :: i\n  real(8) :: x = 1.5d0\n  do i = 1, 10\n    print *, 'hi', i\n  end do\n  if (x > 0) then\n    stop\n  end if\nend program demo\n",
+                &[
+                    ("! c", Comment),
+                    ("program", Keyword),
+                    ("demo", Function),
+                    ("implicit", Keyword),
+                    ("integer", Type),
+                    ("real", Type),
+                    ("1.5d0", Number),
+                    ("do", KeywordControl),
+                    ("'hi'", String),
+                    ("if", KeywordControl),
+                    ("then", KeywordControl),
+                    ("stop", KeywordControl),
+                    ("10", Number),
+                ],
+            ),
+            "objc" => (
+                "// c\n#import <Foundation/Foundation.h>\n@interface Foo : NSObject\n@property NSString *name;\n@end\n@implementation Foo\n- (void)run { NSLog(@\"hi\"); int n = 0x1f; if (n) return; }\n@end\n",
+                &[
+                    ("// c", Comment),
+                    ("import", Macro),
+                    ("@interface", Keyword),
+                    ("Foo", Type),
+                    ("NSObject", Type),
+                    ("@property", Keyword),
+                    ("@end", Keyword),
+                    ("@implementation", Keyword),
+                    ("void", Type),
+                    ("NSLog", Function),
+                    ("\"hi\"", String),
+                    ("0x1f", Number),
+                    ("if", KeywordControl),
+                    ("return", KeywordControl),
                 ],
             ),
             _ => ("", &[]),
@@ -1321,7 +1364,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 44] = [
+        let cases: [(&'static str, &str); 46] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1414,6 +1457,8 @@ mod tests {
                 "perl",
                 "# c\nsub f { my ($a) = @_; \"x\" }\n=pod\nd\n=cut\n",
             ),
+            ("fortran", "! c\nprogram p\n  x = (\"a\")\nend\n"),
+            ("objc", "// c\n- (void)f { NSLog(@\"x\"); }\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {

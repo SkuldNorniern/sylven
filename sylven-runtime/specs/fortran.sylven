@@ -1,0 +1,134 @@
+language {
+  id "fortran"
+  extensions [".f90", ".f95", ".f03", ".f08", ".f", ".for", ".f77"]
+  comment.line "!"
+}
+
+tokens {
+  control [
+    "if", "IF", "If", "then", "THEN", "Then", "else", "ELSE", "Else", "elseif", "ELSEIF",
+    "Elseif", "endif", "ENDIF", "Endif", "do", "DO", "Do", "enddo", "ENDDO", "Enddo", "select",
+    "SELECT", "Select", "case", "CASE", "Case", "return", "RETURN", "Return", "stop", "STOP",
+    "Stop", "exit", "EXIT", "Exit", "cycle", "CYCLE", "Cycle", "goto", "GOTO", "Goto",
+    "continue", "CONTINUE", "Continue", "while", "WHILE", "While", "where", "WHERE", "Where",
+    "forall", "FORALL", "Forall", "call", "CALL", "Call"
+  ]
+  keyword [
+    "program", "PROGRAM", "Program", "end", "END", "End", "module", "MODULE", "Module",
+    "subroutine", "SUBROUTINE", "Subroutine", "function", "FUNCTION", "Function", "use", "USE",
+    "Use", "implicit", "IMPLICIT", "Implicit", "none", "NONE", "None", "contains", "CONTAINS",
+    "Contains", "allocate", "ALLOCATE", "Allocate", "deallocate", "DEALLOCATE", "Deallocate",
+    "allocatable", "ALLOCATABLE", "Allocatable", "intent", "INTENT", "Intent", "in", "IN",
+    "In", "out", "OUT", "Out", "inout", "INOUT", "Inout", "parameter", "PARAMETER",
+    "Parameter", "dimension", "DIMENSION", "Dimension", "pointer", "POINTER", "Pointer",
+    "target", "TARGET", "Target", "public", "PUBLIC", "Public", "private", "PRIVATE",
+    "Private", "interface", "INTERFACE", "Interface", "type", "TYPE", "Type", "class", "CLASS",
+    "Class", "default", "DEFAULT", "Default", "print", "PRINT", "Print", "read", "READ",
+    "Read", "write", "WRITE", "Write", "open", "OPEN", "Open", "close", "CLOSE", "Close",
+    "format", "FORMAT", "Format", "save", "SAVE", "Save", "common", "COMMON", "Common",
+    "external", "EXTERNAL", "External", "intrinsic", "INTRINSIC", "Intrinsic", "only", "ONLY",
+    "Only", "recursive", "RECURSIVE", "Recursive", "pure", "PURE", "Pure", "elemental",
+    "ELEMENTAL", "Elemental", "abstract", "ABSTRACT", "Abstract", "associate", "ASSOCIATE",
+    "Associate", "procedure", "PROCEDURE", "Procedure", "optional", "OPTIONAL", "Optional"
+  ]
+  builtin.type [
+    "integer", "INTEGER", "Integer", "real", "REAL", "Real", "double", "DOUBLE", "Double",
+    "precision", "PRECISION", "Precision", "complex", "COMPLEX", "Complex", "logical",
+    "LOGICAL", "Logical", "character", "CHARACTER", "Character"
+  ]
+  const.lit [
+    ".true.", ".false.", ".TRUE.", ".FALSE."
+  ]
+  logic.op [
+    ".and.", ".or.", ".not.", ".eq.", ".ne.", ".lt.", ".le.", ".gt.", ".ge.", ".eqv.",
+    ".neqv.", ".AND.", ".OR.", ".NOT.", ".EQ.", ".NE.", ".LT.", ".LE.", ".GT.", ".GE."
+  ]
+  line.comment  "!" to newline
+  ident         /[a-zA-Z_][a-zA-Z0-9_]*/
+  float         /[0-9]+\.[0-9]+/
+  int           /[0-9]+/
+  string        /"([^"\\\n]|\\.)*"/
+  char.lit      /'([^'\\\n]|\\.)*'/
+  whitespace    /\s+/ trivia
+  "==="  eqeqeq
+  "!=="  neqeq
+  ">>="  shreq
+  "<<="  shleq
+  "..."  ellipsis
+  "**="  powreq
+  "??="  nulleq
+  "=>"   fatarrow
+  "->"   arrow
+  "::"   coloncolon
+  "=="   eqeq
+  "!="   ne
+  "<="   le
+  ">="   ge
+  "<<"   shl
+  ">>"   shr
+  "++"   inc
+  "--"   dec
+  "+="   pluseq
+  "-="   minuseq
+  "*="   stareq
+  "/="   slasheq
+  "%="   percenteq
+  "&="   ampeq
+  "|="   pipeq
+  "^="   careteq
+  "&&"   andand
+  "||"   oror
+  "??"   nullish
+  "?."   optchain
+  "**"   pow
+  "("    lparen
+  ")"    rparen
+  "{"    lbrace
+  "}"    rbrace
+  "["    lbracket
+  "]"    rbracket
+  "+"    plus
+  "-"    minus
+  "*"    star
+  "/"    slash
+  "%"    percent
+  "&"    amp
+  "|"    pipe
+  "^"    caret
+  "!"    bang
+  "~"    tilde
+  "<"    lt
+  ">"    gt
+  "="    eq
+  "?"    question
+  "."    dot
+  ":"    colon
+  ";"    semicolon
+  ","    comma
+  "#"    hash
+  "@"    at
+  "$"    dollar
+  "\\"   backslash
+}
+
+highlight {
+  token ident after "program" -> function
+  token ident after "subroutine" -> function
+  token ident after "function" -> function
+  token ident after "module" -> type
+  token ident after "call" -> function
+  token control       -> keyword.control
+  token keyword       -> keyword
+  token builtin.type  -> type
+  token const.lit     -> number
+  token logic.op      -> operator
+  token string        -> string
+  token char.lit      -> string
+  token float         -> number
+  token int           -> number
+  token line.comment  -> comment
+}
+
+fold {
+  Block when multiline
+}
