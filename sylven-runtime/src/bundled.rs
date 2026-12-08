@@ -49,6 +49,8 @@ const NIX_SPEC: &str = include_str!("../specs/nix.sylven");
 const HCL_SPEC: &str = include_str!("../specs/hcl.sylven");
 const PROTOBUF_SPEC: &str = include_str!("../specs/protobuf.sylven");
 const GRAPHQL_SPEC: &str = include_str!("../specs/graphql.sylven");
+const LATEX_SPEC: &str = include_str!("../specs/latex.sylven");
+const PERL_SPEC: &str = include_str!("../specs/perl.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -101,6 +103,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         HCL_SPEC,
         PROTOBUF_SPEC,
         GRAPHQL_SPEC,
+        LATEX_SPEC,
+        PERL_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -219,7 +223,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 35] = [
+    const NEW_LANGS: [&str; 37] = [
         "javascript",
         "typescript",
         "go",
@@ -255,6 +259,8 @@ mod tests {
         "hcl",
         "protobuf",
         "graphql",
+        "latex",
+        "perl",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
@@ -631,6 +637,36 @@ mod tests {
                     ("type", Keyword),
                     ("User", Type),
                     ("name", Property),
+                ],
+            ),
+            "latex" => (
+                "% c\n\\documentclass{article}\n\\begin{document}\n\\section{Intro}\n50\\% of \\emph{x} $y$\n\\end{document}\n",
+                &[
+                    ("% c", Comment),
+                    ("begin", KeywordControl),
+                    ("end", KeywordControl),
+                    ("documentclass", Keyword),
+                    ("section", SectionHeader),
+                    ("emph", Function),
+                    ("50", Number),
+                ],
+            ),
+            "perl" => (
+                "# c\nuse strict;\nmy $x = 42;\nmy @a = (1, 2);\nsub greet { my ($n) = @_; print \"hi $n\\n\"; }\nif ($x > 0) { return 1 } else { die 'no' }\n=pod\n\nDoc\n\n=cut\n",
+                &[
+                    ("# c", Comment),
+                    ("use", Keyword),
+                    ("my", Keyword),
+                    ("$x", Variable),
+                    ("@a", Variable),
+                    ("42", Number),
+                    ("sub", Keyword),
+                    ("greet", Function),
+                    ("\"hi $n\\n\"", String),
+                    ("if", KeywordControl),
+                    ("else", KeywordControl),
+                    ("'no'", String),
+                    ("=pod\n\nDoc\n\n=cut", Comment),
                 ],
             ),
             _ => ("", &[]),
@@ -1285,7 +1321,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 42] = [
+        let cases: [(&'static str, &str); 44] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1373,6 +1409,11 @@ mod tests {
             ("hcl", "# c\nr \"a\" { b = [\"x\"] } /* d */\n"),
             ("protobuf", "// c\nmessage M { string a = 1; }\n"),
             ("graphql", "# c\nquery Q($a: Int) { f(a: \"x\") }\n"),
+            ("latex", "% c\n\\a{b}\\% $x$\n"),
+            (
+                "perl",
+                "# c\nsub f { my ($a) = @_; \"x\" }\n=pod\nd\n=cut\n",
+            ),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {
