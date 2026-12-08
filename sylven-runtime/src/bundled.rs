@@ -45,6 +45,8 @@ const DART_SPEC: &str = include_str!("../specs/dart.sylven");
 const SCALA_SPEC: &str = include_str!("../specs/scala.sylven");
 const R_SPEC: &str = include_str!("../specs/r.sylven");
 const JULIA_SPEC: &str = include_str!("../specs/julia.sylven");
+const NIX_SPEC: &str = include_str!("../specs/nix.sylven");
+const HCL_SPEC: &str = include_str!("../specs/hcl.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -93,6 +95,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         SCALA_SPEC,
         R_SPEC,
         JULIA_SPEC,
+        NIX_SPEC,
+        HCL_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -211,7 +215,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 31] = [
+    const NEW_LANGS: [&str; 33] = [
         "javascript",
         "typescript",
         "go",
@@ -243,6 +247,8 @@ mod tests {
         "scala",
         "r",
         "julia",
+        "nix",
+        "hcl",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
@@ -559,6 +565,33 @@ mod tests {
                     ("2.5", Number),
                     ("@time", Macro),
                     ("struct", Keyword),
+                ],
+            ),
+            "nix" => (
+                "# c\n{ pkgs ? import <nixpkgs> {} }:\nlet\n  name = \"hi\";\n  n = 42;\nin pkgs.stdenv.mkDerivation { inherit name; /* b */ }\n",
+                &[
+                    ("# c", Comment),
+                    ("let", Keyword),
+                    ("in", Keyword),
+                    ("inherit", Keyword),
+                    ("\"hi\"", String),
+                    ("42", Number),
+                    ("/* b */", Comment),
+                    ("name", Attribute),
+                    ("import", Function),
+                ],
+            ),
+            "hcl" => (
+                "# c\nresource \"aws_instance\" \"web\" {\n  ami = \"abc\"\n  count = 2\n  tags = { Name = \"x\" } // d\n}\nvariable \"v\" { type = string }\n",
+                &[
+                    ("# c", Comment),
+                    ("resource", Keyword),
+                    ("\"aws_instance\"", String),
+                    ("ami", Attribute),
+                    ("2", Number),
+                    ("string", Type),
+                    ("// d", Comment),
+                    ("variable", Keyword),
                 ],
             ),
             _ => ("", &[]),
@@ -1213,7 +1246,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 38] = [
+        let cases: [(&'static str, &str); 40] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1297,6 +1330,8 @@ mod tests {
             ("scala", "// c\ndef f(a: Int) = { \"x\" + (a) }\n"),
             ("r", "# c\nf <- function(a) { \"x\" }\n"),
             ("julia", "# c\n#= b =#\nf(a) = \"x\" * (a)\n"),
+            ("nix", "# c\n{ a = \"x\"; b = ''y''; }\n"),
+            ("hcl", "# c\nr \"a\" { b = [\"x\"] } /* d */\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {

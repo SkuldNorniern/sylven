@@ -1,0 +1,108 @@
+language {
+  id "nix"
+  extensions [".nix"]
+  comment.line "#"
+  comment.block "/*" "*/"
+}
+
+tokens {
+  control [
+    "if", "then", "else", "assert"
+  ]
+  keyword [
+    "let", "in", "with", "rec", "inherit", "or"
+  ]
+  const.lit [
+    "true", "false", "null"
+  ]
+  builtin [
+    "import", "abort", "throw", "toString", "map", "removeAttrs", "derivation", "fetchurl",
+    "fetchGit", "fetchTarball", "isNull"
+  ]
+  line.comment  "#" to newline
+  block.comment "/*" to "*/"
+  ident         /[a-zA-Z_][a-zA-Z0-9_'-]*/
+  float         /[0-9]+\.[0-9]+/
+  int           /[0-9]+/
+  string        /"([^"\\]|\\.)*"/
+  whitespace    /\s+/ trivia
+  "''"   indent.quote
+  "==="  eqeqeq
+  "!=="  neqeq
+  ">>="  shreq
+  "<<="  shleq
+  "..."  ellipsis
+  "**="  powreq
+  "??="  nulleq
+  "=>"   fatarrow
+  "->"   arrow
+  "::"   coloncolon
+  "=="   eqeq
+  "!="   ne
+  "<="   le
+  ">="   ge
+  "<<"   shl
+  ">>"   shr
+  "++"   inc
+  "--"   dec
+  "+="   pluseq
+  "-="   minuseq
+  "*="   stareq
+  "/="   slasheq
+  "%="   percenteq
+  "&="   ampeq
+  "|="   pipeq
+  "^="   careteq
+  "&&"   andand
+  "||"   oror
+  "??"   nullish
+  "?."   optchain
+  "**"   pow
+  "("    lparen
+  ")"    rparen
+  "{"    lbrace
+  "}"    rbrace
+  "["    lbracket
+  "]"    rbracket
+  "+"    plus
+  "-"    minus
+  "*"    star
+  "/"    slash
+  "%"    percent
+  "&"    amp
+  "|"    pipe
+  "^"    caret
+  "!"    bang
+  "~"    tilde
+  "<"    lt
+  ">"    gt
+  "="    eq
+  "?"    question
+  "."    dot
+  ":"    colon
+  ";"    semicolon
+  ","    comma
+  "#"    hash
+  "@"    at
+  "$"    dollar
+  "\\"   backslash
+}
+
+highlight {
+  token ident before "=" -> attribute
+  token ident after "." -> property
+  token control       -> keyword.control
+  token keyword       -> keyword
+  token builtin       -> function
+  token const.lit     -> number
+  token string        -> string
+  token indent.quote  -> string
+  token float         -> number
+  token int           -> number
+  token line.comment  -> comment
+  token block.comment -> comment
+}
+
+fold {
+  Block when multiline
+}

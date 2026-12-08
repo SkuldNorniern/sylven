@@ -1,0 +1,110 @@
+language {
+  id "hcl"
+  extensions [".tf", ".tfvars", ".hcl", ".nomad"]
+  comment.line "#"
+  comment.block "/*" "*/"
+}
+
+tokens {
+  control [
+    "for", "in", "if"
+  ]
+  keyword [
+    "resource", "data", "variable", "output", "locals", "module", "provider", "terraform",
+    "provisioner", "backend", "moved", "import", "check"
+  ]
+  const.lit [
+    "true", "false", "null"
+  ]
+  builtin.type [
+    "string", "number", "bool", "list", "map", "set", "object", "tuple", "any"
+  ]
+  line.comment  "#" to newline
+  slash.comment "//" to newline
+  block.comment "/*" to "*/"
+  ident         /[a-zA-Z_-][a-zA-Z0-9_-]*/
+  float         /[0-9]+\.[0-9]+/
+  int           /[0-9]+/
+  string        /"([^"\\]|\\.)*"/
+  whitespace    /\s+/ trivia
+  "==="  eqeqeq
+  "!=="  neqeq
+  ">>="  shreq
+  "<<="  shleq
+  "..."  ellipsis
+  "**="  powreq
+  "??="  nulleq
+  "=>"   fatarrow
+  "->"   arrow
+  "::"   coloncolon
+  "=="   eqeq
+  "!="   ne
+  "<="   le
+  ">="   ge
+  "<<"   shl
+  ">>"   shr
+  "++"   inc
+  "--"   dec
+  "+="   pluseq
+  "-="   minuseq
+  "*="   stareq
+  "/="   slasheq
+  "%="   percenteq
+  "&="   ampeq
+  "|="   pipeq
+  "^="   careteq
+  "&&"   andand
+  "||"   oror
+  "??"   nullish
+  "?."   optchain
+  "**"   pow
+  "("    lparen
+  ")"    rparen
+  "{"    lbrace
+  "}"    rbrace
+  "["    lbracket
+  "]"    rbracket
+  "+"    plus
+  "-"    minus
+  "*"    star
+  "/"    slash
+  "%"    percent
+  "&"    amp
+  "|"    pipe
+  "^"    caret
+  "!"    bang
+  "~"    tilde
+  "<"    lt
+  ">"    gt
+  "="    eq
+  "?"    question
+  "."    dot
+  ":"    colon
+  ";"    semicolon
+  ","    comma
+  "#"    hash
+  "@"    at
+  "$"    dollar
+  "\\"   backslash
+}
+
+highlight {
+  token ident before "=" -> attribute
+  token ident before "(" -> function
+  token ident before "{" -> function
+  token ident after "." -> property
+  token control       -> keyword.control
+  token keyword       -> keyword
+  token builtin.type  -> type
+  token const.lit     -> number
+  token string        -> string
+  token float         -> number
+  token int           -> number
+  token line.comment  -> comment
+  token slash.comment -> comment
+  token block.comment -> comment
+}
+
+fold {
+  Block when multiline
+}
