@@ -121,3 +121,9 @@ highlight {
 fold {
   Block when multiline
 }
+
+symbols {
+  token ident after "@interface" -> struct
+  token ident after "@implementation" -> struct
+  token ident after "@protocol" -> interface
+}

@@ -116,3 +116,10 @@ highlight {
 fold {
   Block when multiline
 }
+
+symbols {
+  token ident after "data" -> type
+  token ident after "newtype" -> type
+  token ident after "class" -> interface
+  token ident after "module" -> module
+}

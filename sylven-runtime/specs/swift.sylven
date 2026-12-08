@@ -121,3 +121,11 @@ highlight {
 fold {
   Block when multiline
 }
+
+symbols {
+  token ident after "func" -> function
+  token ident after "class" -> struct
+  token ident after "struct" -> struct
+  token ident after "enum" -> enum
+  token ident after "protocol" -> interface
+}

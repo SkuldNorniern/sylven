@@ -1269,21 +1269,112 @@ mod tests {
     }
 
     #[test]
-    fn rust_corpus_symbols_gap_documented() {
-        // Known gap: rust.sylven has no grammar/symbols block.
-        // Handwritten derives symbols from the token stream; compiled produces none.
-        // Update this test when symbols are added to rust.sylven.
+    fn rust_corpus_symbol_names_agree() {
         use sylven::lang::rust::RustLanguage;
         let r = reg();
         let compiled = r.get(LanguageId("rust")).unwrap();
-        let src = "fn foo() {}\nstruct Bar {}\n";
+        let src = "fn foo() {}
+struct Bar {}
+";
+        let names = |res: &ParseResult| {
+            res.features
+                .symbols
+                .iter()
+                .map(|s| s.name.clone())
+                .collect::<Vec<_>>()
+        };
         let hw = RustLanguage.parse(&snap(src));
         let cm = compiled.parse(&snap(src));
-        assert!(!hw.features.symbols.is_empty(), "hw extracts symbols");
-        assert!(
-            cm.features.symbols.is_empty(),
-            "compiled has no symbols (gap — add symbols block to rust.sylven)"
-        );
+        assert_eq!(names(&hw), names(&cm));
+    }
+
+    #[test]
+    fn declarations_show_up_as_symbols() {
+        use sylven::SymbolKind::*;
+        type Want = &'static [(&'static str, sylven::SymbolKind)];
+        let cases: [(&str, &str, Want); 13] = [
+            (
+                "rust",
+                "mod m { enum E {} trait T {} const N: u8 = 1; }\nfn f() {}",
+                &[
+                    ("m", Module),
+                    ("E", Enum),
+                    ("T", Trait),
+                    ("N", Constant),
+                    ("f", Function),
+                ],
+            ),
+            (
+                "python",
+                "class A:\n    def run(self): pass\n",
+                &[("A", Struct), ("run", Function)],
+            ),
+            (
+                "javascript",
+                "class A {}\nfunction run() {}\n",
+                &[("A", Struct), ("run", Function)],
+            ),
+            (
+                "typescript",
+                "interface I {}\ntype T = number;\nenum E {}\n",
+                &[("I", Trait), ("T", TypeAlias), ("E", Enum)],
+            ),
+            (
+                "go",
+                "func run() {}\ntype P struct{}\n",
+                &[("run", Function), ("P", TypeAlias)],
+            ),
+            (
+                "java",
+                "class A { }\ninterface I {}\n",
+                &[("A", Struct), ("I", Trait)],
+            ),
+            ("lua", "function run() end\n", &[("run", Function)]),
+            (
+                "ruby",
+                "module M\n  class A\n    def run; end\n  end\nend\n",
+                &[("M", Module), ("A", Struct), ("run", Function)],
+            ),
+            ("shell", "function run { :; }\n", &[("run", Function)]),
+            (
+                "elixir",
+                "defmodule M do\n  def run, do: 1\nend\n",
+                &[("M", Module), ("run", Function)],
+            ),
+            (
+                "protobuf",
+                "message M {}\nservice S { rpc Get (M) returns (M); }\n",
+                &[("M", Struct), ("S", Trait), ("Get", Function)],
+            ),
+            (
+                "perl",
+                "package P;\nsub run { }\n",
+                &[("P", Module), ("run", Function)],
+            ),
+            ("ini", "[core]\nname = 1\n", &[("core", Section)]),
+        ];
+        let r = reg();
+        for (lang, src, want) in cases {
+            let res = r.get(LanguageId(lang)).unwrap().parse(&snap(src));
+            let got: Vec<_> = res
+                .features
+                .symbols
+                .iter()
+                .map(|s| (s.name.as_str(), s.kind))
+                .collect();
+            assert_eq!(got, want, "{lang}");
+        }
+    }
+
+    #[test]
+    fn every_language_has_a_comment_syntax() {
+        let r = reg();
+        for id in ["rust", "python", "ocaml", "html", "latex", "asm", "batch"] {
+            let c = r.get(LanguageId(id)).unwrap().comment_tokens();
+            assert!(c.line.is_some() || c.block.is_some(), "{id}");
+        }
+        let ocaml = r.get(LanguageId("ocaml")).unwrap().comment_tokens();
+        assert_eq!(ocaml.block, Some(("(*".to_string(), "*)".to_string())));
     }
 
     #[test]

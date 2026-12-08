@@ -116,3 +116,8 @@ highlight {
 fold {
   Block when multiline
 }
+
+symbols {
+  token ident after "module" -> module
+  token ident after "type" -> type
+}

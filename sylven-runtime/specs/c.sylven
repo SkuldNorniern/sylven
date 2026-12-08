@@ -99,3 +99,9 @@ highlight {
 fold {
   Block when multiline
 }
+
+symbols {
+  token ident after "struct" -> struct
+  token ident after "enum" -> enum
+  token ident after "union" -> struct
+}

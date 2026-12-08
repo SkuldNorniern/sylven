@@ -116,3 +116,9 @@ highlight {
 fold {
   Block when multiline
 }
+
+symbols {
+  token ident after "def" -> function
+  token ident after "defp" -> function
+  token ident after "defmodule" -> module
+}

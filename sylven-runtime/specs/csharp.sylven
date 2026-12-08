@@ -122,3 +122,11 @@ highlight {
 fold {
   Block when multiline
 }
+
+symbols {
+  token ident after "class" -> struct
+  token ident after "struct" -> struct
+  token ident after "interface" -> interface
+  token ident after "enum" -> enum
+  token ident after "namespace" -> namespace
+}

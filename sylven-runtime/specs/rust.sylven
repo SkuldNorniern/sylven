@@ -115,3 +115,13 @@ highlight {
 fold {
   Block when multiline
 }
+
+symbols {
+  token ident after "fn" -> function
+  token ident after "struct" -> struct
+  token ident after "enum" -> enum
+  token ident after "trait" -> trait
+  token ident after "mod" -> module
+  token ident after "const" -> constant
+  token ident after "type" -> type
+}
