@@ -1,0 +1,118 @@
+language {
+  id "makefile"
+  extensions ["Makefile", "makefile", "GNUmakefile", ".mk", ".mak"]
+  comment.line "#"
+}
+
+tokens {
+  ctl [
+    "ifeq", "ifneq", "ifdef", "ifndef", "else", "endif"
+  ]
+  kw [
+    "include", "sinclude", "define", "endef", "export", "unexport", "override", "vpath",
+    "undefine", "private"
+  ]
+  special [
+    ".PHONY", ".DEFAULT_GOAL", ".SUFFIXES", ".PRECIOUS", ".INTERMEDIATE", ".SECONDARY",
+    ".DELETE_ON_ERROR", ".ONESHELL", ".SILENT", ".IGNORE", ".DEFAULT"
+  ]
+  fn [
+    "filter-out", "findstring", "patsubst", "wildcard", "addprefix", "addsuffix", "firstword",
+    "lastword", "notdir", "basename", "abspath", "realpath", "foreach", "subst", "filter",
+    "strip", "shell", "sort", "words", "word", "call", "eval", "origin", "value", "error",
+    "warning", "info", "suffix", "join", "dir", "if", "or", "and"
+  ]
+  line.comment  "#" to newline
+  ident         /[a-zA-Z_][a-zA-Z0-9_]*/
+  float         /[0-9]+\.[0-9]+/
+  int           /[0-9]+/
+  string        /"([^"\\\n]|\\.)*"/
+  char.lit      /'([^'\\\n]|\\.)*'/
+  whitespace    /\s+/ trivia
+  ":="   assign
+  "::="  assign2
+  "?="   condeq
+  "==="  eqeqeq
+  "!=="  neqeq
+  ">>="  shreq
+  "<<="  shleq
+  "..."  ellipsis
+  "**="  powreq
+  "??="  nulleq
+  "=>"   fatarrow
+  "->"   arrow
+  "::"   coloncolon
+  "=="   eqeq
+  "!="   ne
+  "<="   le
+  ">="   ge
+  "<<"   shl
+  ">>"   shr
+  "++"   inc
+  "--"   dec
+  "+="   pluseq
+  "-="   minuseq
+  "*="   stareq
+  "/="   slasheq
+  "%="   percenteq
+  "&="   ampeq
+  "|="   pipeq
+  "^="   careteq
+  "&&"   andand
+  "||"   oror
+  "??"   nullish
+  "?."   optchain
+  "**"   pow
+  "("    lparen
+  ")"    rparen
+  "{"    lbrace
+  "}"    rbrace
+  "["    lbracket
+  "]"    rbracket
+  "+"    plus
+  "-"    minus
+  "*"    star
+  "/"    slash
+  "%"    percent
+  "&"    amp
+  "|"    pipe
+  "^"    caret
+  "!"    bang
+  "~"    tilde
+  "<"    lt
+  ">"    gt
+  "="    eq
+  "?"    question
+  "."    dot
+  ":"    colon
+  ";"    semicolon
+  ","    comma
+  "#"    hash
+  "@"    at
+  "$"    dollar
+  "\\"   backslash
+}
+
+highlight {
+  token fn after "(" -> function
+  token ident before ":" -> function
+  token ident before "=" -> variable
+  token ident before ":=" -> variable
+  token ident before "?=" -> variable
+  token ident before "+=" -> variable
+  token ident after "(" -> variable
+  token ident after "{" -> variable
+  token ctl           -> keyword.control
+  token kw            -> keyword
+  token special       -> attribute
+  token dollar        -> variable
+  token string        -> string
+  token char.lit      -> string
+  token float         -> number
+  token int           -> number
+  token line.comment  -> comment
+}
+
+fold {
+  Block when multiline
+}

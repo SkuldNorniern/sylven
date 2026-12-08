@@ -33,6 +33,8 @@ const XML_SPEC: &str = include_str!("../specs/xml.sylven");
 const SQL_SPEC: &str = include_str!("../specs/sql.sylven");
 const INI_SPEC: &str = include_str!("../specs/ini.sylven");
 const ZIG_SPEC: &str = include_str!("../specs/zig.sylven");
+const DOCKERFILE_SPEC: &str = include_str!("../specs/dockerfile.sylven");
+const MAKEFILE_SPEC: &str = include_str!("../specs/makefile.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -69,6 +71,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         SQL_SPEC,
         INI_SPEC,
         ZIG_SPEC,
+        DOCKERFILE_SPEC,
+        MAKEFILE_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -187,7 +191,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 19] = [
+    const NEW_LANGS: [&str; 21] = [
         "javascript",
         "typescript",
         "go",
@@ -207,6 +211,8 @@ mod tests {
         "sql",
         "ini",
         "zig",
+        "dockerfile",
+        "makefile",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
@@ -361,6 +367,31 @@ mod tests {
                     ("pub", Keyword),
                 ],
             ),
+            "dockerfile" => (
+                "# c\nFROM alpine:3.19 AS base\nENV PORT=8080\nRUN echo $HOME \"hi\"\nEXPOSE 8080\n",
+                &[
+                    ("# c", Comment),
+                    ("FROM", Keyword),
+                    ("AS", Keyword),
+                    ("PORT", Variable),
+                    ("\"hi\"", String),
+                    ("8080", Number),
+                    ("$HOME", Variable),
+                ],
+            ),
+            "makefile" => (
+                "# c\nCC := gcc\n.PHONY: all\nall: main.o\n\t$(CC) -o app 'x' $(wildcard *.c)\nifeq ($(OS),1)\nendif\n",
+                &[
+                    ("# c", Comment),
+                    ("CC", Variable),
+                    (".PHONY", Attribute),
+                    ("all", Function),
+                    ("wildcard", Function),
+                    ("ifeq", KeywordControl),
+                    ("endif", KeywordControl),
+                    ("'x'", String),
+                ],
+            ),
             _ => ("", &[]),
         }
     }
@@ -456,6 +487,30 @@ mod tests {
             for end in (0..=src.len()).filter(|&i| src.is_char_boundary(i)) {
                 let part = &src[..end];
                 assert_eq!(plugin.parse(&snap(part)).tree.text(), part, "{id} at {end}");
+            }
+        }
+    }
+
+    #[test]
+    fn new_languages_survive_open_ended_text() {
+        let r = reg();
+        // a quote, comment opener or escape left open at the end, or stray text past ascii
+        let tails = [
+            "\"", "'", "`", "/*", "(*", "{-", "#[[", "#=", "=pod", "\\", "\"\\", "α", "\u{a0}",
+        ];
+        for id in NEW_LANGS {
+            let plugin = r.get(LanguageId(id)).unwrap();
+            let (src, _) = sample(id);
+            for tail in tails {
+                for cut in [0, src.len() / 2, src.len()] {
+                    let cut = (0..=cut).rev().find(|&i| src.is_char_boundary(i)).unwrap();
+                    let text = format!("{}{tail}", &src[..cut]);
+                    assert_eq!(
+                        plugin.parse(&snap(&text)).tree.text(),
+                        text,
+                        "{id} {text:?}"
+                    );
+                }
             }
         }
     }
@@ -988,7 +1043,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 26] = [
+        let cases: [(&'static str, &str); 28] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1060,6 +1115,8 @@ mod tests {
                 "zig",
                 "// c\npub fn main() void { const s = \"x\"; _ = (1); }\n",
             ),
+            ("dockerfile", "# c\nFROM a:1\nRUN echo \"x\" (a)\n"),
+            ("makefile", "# c\nall: a.o\n\t$(CC) \"x\" (a)\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {
