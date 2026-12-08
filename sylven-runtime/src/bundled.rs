@@ -53,6 +53,8 @@ const LATEX_SPEC: &str = include_str!("../specs/latex.sylven");
 const PERL_SPEC: &str = include_str!("../specs/perl.sylven");
 const FORTRAN_SPEC: &str = include_str!("../specs/fortran.sylven");
 const OBJC_SPEC: &str = include_str!("../specs/objc.sylven");
+const BATCH_SPEC: &str = include_str!("../specs/batch.sylven");
+const ASM_SPEC: &str = include_str!("../specs/asm.sylven");
 
 /// Register the bundled DSL-based language plugins (Rust, C, Python, Oxygen,
 /// Verilog, SystemVerilog, VHDL, BSV, Bluespec Haskell, SDC/XDC, and the
@@ -109,6 +111,8 @@ pub fn register_bundled(registry: &mut LanguageRegistry) {
         PERL_SPEC,
         FORTRAN_SPEC,
         OBJC_SPEC,
+        BATCH_SPEC,
+        ASM_SPEC,
     ] {
         match sylven_dsl::parse_spec(spec_src) {
             Ok(spec) => {
@@ -227,7 +231,7 @@ mod tests {
 
     /// the languages added with the table generator, a sample each, and a
     /// word in it with the kind it should have.
-    const NEW_LANGS: [&str; 39] = [
+    const NEW_LANGS: [&str; 41] = [
         "javascript",
         "typescript",
         "go",
@@ -267,6 +271,8 @@ mod tests {
         "perl",
         "fortran",
         "objc",
+        "batch",
+        "asm",
     ];
 
     fn sample(id: &str) -> (&'static str, &'static [(&'static str, HighlightKind)]) {
@@ -710,6 +716,42 @@ mod tests {
                     ("0x1f", Number),
                     ("if", KeywordControl),
                     ("return", KeywordControl),
+                ],
+            ),
+            "batch" => (
+                "@echo off\nREM c\n:: d\nset NAME=world\nif exist \"a.txt\" goto end\necho Hello %NAME% 42\n:end\n",
+                &[
+                    ("REM c", Comment),
+                    (":: d", Comment),
+                    ("echo", Keyword),
+                    ("set", Keyword),
+                    ("if", KeywordControl),
+                    ("goto", KeywordControl),
+                    ("exist", Keyword),
+                    ("\"a.txt\"", String),
+                    ("42", Number),
+                    ("NAME", Variable),
+                    ("end", Function),
+                ],
+            ),
+            "asm" => (
+                "; c\nsection .text\nglobal _start\n_start:\n  mov eax, 0x1f ; d\n  add eax, 42\n  ldr r0, [r1]\n  msg db \"hi\", 0\n  .globl main\n  call printf\n  ret\n/* b */\n",
+                &[
+                    ("; c", Comment),
+                    ("section", Attribute),
+                    ("_start", Function),
+                    ("mov", Keyword),
+                    ("eax", Variable),
+                    ("0x1f", Number),
+                    ("42", Number),
+                    ("ldr", Keyword),
+                    ("r0", Variable),
+                    ("\"hi\"", String),
+                    (".globl", Attribute),
+                    ("ret", Keyword),
+                    ("call", Keyword),
+                    ("/* b */", Comment),
+                    ("; d", Comment),
                 ],
             ),
             _ => ("", &[]),
@@ -1364,7 +1406,7 @@ mod tests {
 
     #[test]
     fn small_edits_match_full_parse_in_every_runtime_language() {
-        let cases: [(&'static str, &str); 46] = [
+        let cases: [(&'static str, &str); 48] = [
             (
                 "rust",
                 "fn f(a: &str) -> u8 { // c\n    let s = \"x\"; (a) }\n",
@@ -1459,6 +1501,8 @@ mod tests {
             ),
             ("fortran", "! c\nprogram p\n  x = (\"a\")\nend\n"),
             ("objc", "// c\n- (void)f { NSLog(@\"x\"); }\n"),
+            ("batch", "REM c\nset A=\"x\"\necho %A%\n"),
+            ("asm", "; c\nmov eax, [rbx]\nmsg db \"x\", 0\n"),
         ];
         // the list can't drift from what is registered
         for id in NEW_LANGS {
